@@ -87,13 +87,12 @@ ${Q}`}var ne=class extends Error{constructor({message:e,code:t,cause:n,name:o}){
 var RGLINKS=[{n:"Wuzzuf Careers (مدونة وزوف)",u:"https://wuzzuf.net/careers/",p:"مقالات وتقارير عن الرواتب في مصر حسب الوظيفة. الصفحة بتفتح على موقع وزوف، وتدوّر فيها على وظيفتك."},{n:"Bayt: الرواتب في مصر",u:"https://www.bayt.com/en/egypt/salaries/",p:"صفحة رواتب بيت حسب المسمى الوظيفي في مصر. للمقارنة التقريبية بس."},{n:"Glassdoor: الرواتب في مصر",u:"https://www.glassdoor.com/Salaries/egypt-employee-salary-SRCH_IL.0,5_IN69_KO6,14.htm",p:"تقديرات رواتب من مستخدمين على جلاسدور. بتختلف من وظيفة لأخرى، ومش بدقة رسمية."},{n:"الهيئة القومية للتأمين الاجتماعي",u:"https://www.nosi.gov.eg/ar/Pages/HomePage/Home.aspx",p:"الموقع الرسمي للتأمينات: حدود أجر الاشتراك والنسب."}];
 var RG_AR=s=>String(s).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٫.,،٬]/g,"");
 function RG(){
-let[open,setOpen]=gi.useState(-1),[sal,setSal]=gi.useState(""),[when,setWhen]=gi.useState("2027"),[prob,setProb]=gi.useState(""),[ins,setIns]=gi.useState(""),[done,setDone]=gi.useState(false);
+let[open,setOpen]=gi.useState(-1),[sal,setSal]=gi.useState(""),[when,setWhen]=gi.useState("unk"),[prob,setProb]=gi.useState(""),[ins,setIns]=gi.useState(""),[done,setDone]=gi.useState(false);
 let badge=s=>(0,O.jsx)("span",{className:"rg-b "+(s==="مؤكد"?"rg-ok":"rg-chk"),children:s},s);
 let salN=parseInt(RG_AR(sal),10),probN=parseFloat(RG_AR(prob).replace(/[^0-9]/g,"")||"NaN");
 let res=[];
 if(done){
- let mw=when==="2027"?RGC.minWage.from2027:RGC.minWage.current;
- if(!isNaN(salN)){ if(salN<mw)res.push({k:"warn",t:"المرتب أقل من الحد الأدنى ("+mw.toLocaleString("en-US")+" جنيه شهرياً"+(when==="2027"?" من 1 يناير 2027، بقرار موافقة المجلس القومي للأجور":" الحالي")+"). اسأل عن السبب، وهل الرقم ده أساسي ولا فيه متغير؟ ملحوظة: الحد الأدنى ده للعمل بدوام كامل شهرياً."}); else res.push({k:"ok",t:"المرتب "+salN.toLocaleString("en-US")+" جنيه ما هو أقل من الحد الأدنى ("+mw.toLocaleString("en-US")+")."});}
+ if(!isNaN(salN))RGW(salN,when).forEach(x=>res.push(x));
  else res.push({k:"note",t:"ما كتبتش المرتب، فمقدرناش نقارنه بالحد الأدنى."});
  if(!isNaN(probN)){ if(probN>RGC.probationMax)res.push({k:"warn",t:"فترة الاختبار "+probN+" شهور، وأقصى مدة 3 شهور ومرة واحدة (مادة 90). اطلب تعديلها في العقد."}); else res.push({k:"ok",t:"فترة الاختبار "+probN+" شهور في الحد المسموح (3 شهور). اتأكد إنها مرة واحدة بس."});}
  else res.push({k:"note",t:"ما كتبتش فترة الاختبار."});
@@ -104,7 +103,7 @@ if(done){
 }
 let css=".rg-wrap{margin-top:20px}.rg-card{border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:14px;margin:12px 0}.rg-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px;font-size:18px}.rg-b{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}.rg-ok{background:#1d7a46;color:#fff}.rg-chk{background:#c98a00;color:#fff}.rg-p{margin:6px 0;line-height:1.8}.rg-ex,.rg-ask{margin:6px 0;line-height:1.7;font-size:15px}.rg-art{font-size:12px;opacity:.7;margin-top:6px}.rg-btn{font:inherit;font-size:15px;cursor:pointer;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;border-radius:10px;padding:8px 14px;margin-top:8px}.rg-det{margin:8px 0 0;padding:0 18px 0 0}.rg-det li{margin:6px 0;line-height:1.8}.rg-in{font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;margin:4px 0 10px}.rg-res{border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.7}.rg-res.warn{background:rgba(201,138,0,.18);border:1px solid #c98a00}.rg-res.ok{background:rgba(29,122,70,.15);border:1px solid #1d7a46}.rg-res.note{background:rgba(127,127,127,.12)}.rg-lab{font-weight:700;display:block;margin-top:6px}";
 let cards=RGC.cards.map((c,i)=>(0,O.jsxs)("div",{className:"rg-card",children:[(0,O.jsxs)("h3",{className:"rg-h",children:[c.title,c.status.map(badge)]}),(0,O.jsx)("p",{className:"rg-p",children:c.short}),(0,O.jsxs)("p",{className:"rg-ex",children:[(0,O.jsx)("b",{children:"مثال: "}),c.example]}),(0,O.jsx)("p",{className:"rg-ask",children:c.ask}),(0,O.jsx)("button",{type:"button",className:"rg-btn","aria-expanded":open===i,onClick:()=>setOpen(open===i?-1:i),children:open===i?"إخفاء التفاصيل":"التفاصيل ورقم المادة"}),open===i&&(0,O.jsxs)("div",{children:[(0,O.jsx)("ul",{className:"rg-det",children:c.details.map((d,k)=>(0,O.jsxs)("li",{children:[d.t," ",d.s&&badge(d.s)]},k))})]}),(0,O.jsx)("div",{className:"rg-art",children:"المصدر: "+c.arts})]},c.id));
-return(0,O.jsxs)(cA,{label:"قبل ما توقّع",heading:"حقوقك في العمل",children:[(0,O.jsx)("style",{children:css}),(0,O.jsx)(j,{children:"اعرف حقوقك الأساسية بلغة بسيطة قبل ما تقبل عرض أو توقّع عقد. على كل معلومة علامة: مؤكد أو تحقق."}),(0,O.jsx)(L,{title:"نطاق الوحدة",tone:"note",children:RGC.scope}),(0,O.jsx)("div",{className:"rg-wrap",children:RGC.legend.map(l=>(0,O.jsxs)("p",{className:"rg-p",children:[badge(l[0])," ",l[1]]},l[0]))}),(0,O.jsxs)("div",{className:"rg-card",children:[(0,O.jsx)("h3",{className:"rg-h",children:"راجع عرضك"}),(0,O.jsx)("p",{className:"rg-p",children:"اكتب بيانات العرض اللي جاك ونقولك فين تسأل. الأداة مش بتحفظ حاجة."}),(0,O.jsx)("label",{className:"rg-lab",children:"المرتب الشهري بالجنيه"}),(0,O.jsx)("input",{className:"rg-in",inputMode:"numeric",dir:"ltr",value:sal,placeholder:"مثال: 8000",onChange:e=>{setSal(e.target.value);setDone(false)}}),(0,O.jsx)(uA,{label:"تاريخ بداية الشغل",value:when,onChange:v=>{setWhen(v);setDone(false)},options:[{value:"2027",label:"من يناير 2027 أو بعده"},{value:"now",label:"قبل يناير 2027"}]}),(0,O.jsx)("label",{className:"rg-lab",children:"فترة الاختبار (بالشهور)"}),(0,O.jsx)("input",{className:"rg-in",inputMode:"numeric",dir:"ltr",value:prob,placeholder:"مثال: 3",onChange:e=>{setProb(e.target.value);setDone(false)}}),(0,O.jsx)(uA,{label:"هل فيه تأمين اجتماعي؟",value:ins,onChange:v=>{setIns(v);setDone(false)},options:[{value:"yes",label:"أيوه"},{value:"no",label:"لأ"},{value:"unk",label:"مش عارف"}]}),(0,O.jsx)("button",{type:"button",className:"rg-btn",onClick:()=>setDone(true),children:"راجع العرض"}),done&&(0,O.jsx)("div",{children:res.map((r,i)=>(0,O.jsx)("div",{className:"rg-res "+r.k,children:r.t},i))})]}),cards,(0,O.jsxs)("div",{className:"rg-card",children:[(0,O.jsx)("h3",{className:"rg-h",children:"المصادر وروابط الرواتب"}),(0,O.jsx)("p",{className:"rg-p",children:"روابط خارجية بتفتح في موقع تاني بشروطه. إحنا ما بننقلش أرقام منها، وما بنضمنش دقتها. هي للاطلاع والمقارنة بس."}),RGLINKS.map(l=>(0,O.jsxs)("p",{className:"rg-p",children:[(0,O.jsx)("a",{href:l.u,target:"_blank",rel:"noopener noreferrer",children:l.n}),(0,O.jsx)("br",{}),(0,O.jsx)("span",{className:"rg-art",children:l.p})]},l.u))]}),(0,O.jsx)("p",{className:"rt-fine",children:RGC.disclaimer}),(0,O.jsx)("p",{className:"rt-fine",children:RGC.sources}),(0,O.jsx)("p",{className:"rt-fine",children:"آخر مراجعة: "+RGC.reviewed})]})}
+return(0,O.jsxs)(cA,{label:"قبل ما توقّع",heading:"حقوقك في العمل",children:[(0,O.jsx)("style",{children:css}),(0,O.jsx)(j,{children:"اعرف حقوقك الأساسية بلغة بسيطة قبل ما تقبل عرض أو توقّع عقد. على كل معلومة علامة: مؤكد أو تحقق."}),(0,O.jsx)(L,{title:"نطاق الوحدة",tone:"note",children:RGC.scope}),(0,O.jsx)("div",{className:"rg-wrap",children:RGC.legend.map(l=>(0,O.jsxs)("p",{className:"rg-p",children:[badge(l[0])," ",l[1]]},l[0]))}),(0,O.jsxs)("div",{className:"rg-card",children:[(0,O.jsx)("h3",{className:"rg-h",children:"راجع عرضك"}),(0,O.jsx)("p",{className:"rg-p",children:"اكتب بيانات العرض اللي جاك ونقولك فين تسأل. الأداة مش بتحفظ حاجة."}),(0,O.jsx)("label",{className:"rg-lab",children:"المرتب الشهري بالجنيه"}),(0,O.jsx)("input",{className:"rg-in",inputMode:"numeric",dir:"ltr",value:sal,placeholder:"مثال: 8000",onChange:e=>{setSal(e.target.value);setDone(false)}}),(0,O.jsx)(uA,{label:"تاريخ بداية الشغل",value:when,onChange:v=>{setWhen(v);setDone(false)},options:[{value:"unk",label:"لسه مش عارف / مش محدد"},{value:"2027",label:"من يناير 2027 أو بعده"},{value:"now",label:"قبل يناير 2027"}]}),(0,O.jsx)("label",{className:"rg-lab",children:"فترة الاختبار (بالشهور)"}),(0,O.jsx)("input",{className:"rg-in",inputMode:"numeric",dir:"ltr",value:prob,placeholder:"مثال: 3",onChange:e=>{setProb(e.target.value);setDone(false)}}),(0,O.jsx)(uA,{label:"هل فيه تأمين اجتماعي؟",value:ins,onChange:v=>{setIns(v);setDone(false)},options:[{value:"yes",label:"أيوه"},{value:"no",label:"لأ"},{value:"unk",label:"مش عارف"}]}),(0,O.jsx)("button",{type:"button",className:"rg-btn",onClick:()=>setDone(true),children:"راجع العرض"}),done&&(0,O.jsx)("div",{children:res.map((r,i)=>(0,O.jsx)("div",{className:"rg-res "+r.k,children:r.t},i))})]}),cards,(0,O.jsxs)("div",{className:"rg-card",children:[(0,O.jsx)("h3",{className:"rg-h",children:"المصادر وروابط الرواتب"}),(0,O.jsx)("p",{className:"rg-p",children:"روابط خارجية بتفتح في موقع تاني بشروطه. إحنا ما بننقلش أرقام منها، وما بنضمنش دقتها. هي للاطلاع والمقارنة بس."}),RGLINKS.map(l=>(0,O.jsxs)("p",{className:"rg-p",children:[(0,O.jsx)("a",{href:l.u,target:"_blank",rel:"noopener noreferrer",children:l.n}),(0,O.jsx)("br",{}),(0,O.jsx)("span",{className:"rg-art",children:l.p})]},l.u))]}),(0,O.jsx)("p",{className:"rt-fine",children:RGC.disclaimer}),(0,O.jsx)("p",{className:"rt-fine",children:RGC.sources}),(0,O.jsx)("p",{className:"rt-fine",children:"آخر مراجعة: "+RGC.reviewed})]})}
 var ATC={band:{year:2024,src:"ILOSTAT (منظمة العمل الدولية)",ds:"EAR_EMTA_SEX_OCU_CUR_NB_A: متوسط الأجر الشهري للعاملين بأجر حسب المهنة، مصر، بالجنيه",url:"https://ilostat.ilo.org/data/",all:4954,g:{1:6400,2:5304,3:5088,4:5003,5:4180,6:4762,7:5260,8:5034,9:4381},names:{1:"المديرون",2:"المتخصصون (مهندسون، محاسبون، مطورون، مصممون...)",3:"الفنيون ومساعدو المتخصصين",4:"الموظفون الكتابيون ودعم المكاتب وخدمة العملاء",5:"العاملون في الخدمات والمبيعات",6:"العاملون المهرة في الزراعة",7:"الحرفيون والعاملون في الصناعات اليدوية",8:"مشغلو الماكينات والسائقون",9:"المهن الأولية (عمالة، نظافة، توصيل...)"}},
 links:[{n:"السجل التجاري: استعلام (ITDA)",u:"http://itda.gov.eg/en/registry-inquiry-en.html",p:"للتأكد إن الشركة مسجلة. بتفتح على موقع حكومي بشروطه."},{n:"الهيئة العامة للاستثمار (GAFI)",u:"https://www.gafi.gov.eg/",p:"الموقع الرسمي للهيئة. للبحث عن الشركة وبياناتها."}],
 map:[[/assistant manager|مساعد مدير/i,3],[/data entry|إدخال بيانات|ادخال بيانات|سكرتير|secretary|reception|استقبال|customer service|customer support|خدمة عملاء|call center|callcenter|كول سنتر|كول سنتر|clerk|إداري|اداري|admin assistant|مساعد إداري|بيانات/i,4],[/مدير|manager|director|head of|ceo|رئيس قسم|team lead|تيم ليدر/i,1],[/cleaner|نظافة|عامل|laborer|helper|delivery|توصيل|مندوب توصيل|porter|عمال/i,9],[/driver|سائق|operator|مشغل|ماكينة|machine/i,8],[/electrician|plumber|carpenter|welder|mechanic|كهربائي|سباك|نجار|حداد|ميكانيكي|فني صيانة|technician|فني|تقني/i,7],[/مندوب مبيعات|sales rep|sales executive|business development|تطوير أعمال|تطوير اعمال|مسؤول مبيعات|sales specialist/i,3],[/cashier|كاشير|waiter|جرسون|chef|شيف|cook|barista|security|حارس|أمن|مبيعات|sales|بائع|hairdresser|مضيف|مضيفة|caregiver/i,5],[/engineer|developer|programmer|accountant|designer|doctor|physician|pharmacist|lawyer|teacher|analyst|marketing|hr |recruiter|أخصائي|مهندس|محاسب|مطور|مبرمج|طبيب|صيدلي|محامي|مدرس|معلم|مصمم|محلل|تسويق|موارد بشرية|مراجع|specialist|consultant|مستشار|مترجم|translator|content|صانع محتوى|محرر|editor|developer|ui|ux/i,2]],
@@ -140,10 +139,16 @@ function atRun(raw,company,titleIn,grpIn){
  let mw27=RGC.minWage.from2027,mwNow=RGC.minWage.current,cmp=[];
  if(pay){ if(pay.cur!=="EGP")cmp.push({k:"note",t:"المرتب مكتوب بعملة غير الجنيه، فما قارنتوش بأرقام المصادر المصرية."});
   else if(pay.per!=="month")cmp.push({k:"note",t:"المرتب مش شهري ("+({year:"سنوي",day:"يومي",hour:"بالساعة"}[pay.per])+")، فما قارنتوش. حوّله لشهري وراجع بنفسك."});
-  else{ if(pay.lo<mw27)cmp.push({k:"warn",t:"الحد الأدنى للمرتب المكتوب ("+pay.lo.toLocaleString("en-US")+") أقل من 8,500 جنيه، وهو الحد الأدنى اللي وافق عليه المجلس القومي للأجور من 1 يناير 2027 للقطاع الخاص"+(pay.lo<mwNow?" وأقل كمان من 7,000 الحالي":"")+". ده للدوام الكامل الشهري، والقرار الرسمي نفسه لسه ما لقيناهوش منشور."}); else cmp.push({k:"ok",t:"المرتب المكتوب ("+pay.lo.toLocaleString("en-US")+(pay.hi!==pay.lo?" إلى "+pay.hi.toLocaleString("en-US"):"")+") مش أقل من الحد الأدنى اللي وافق عليه المجلس (8,500)."});
-   if(groupMean){let r=pay.hi/groupMean;if(r<0.7)cmp.push({k:"note",t:"المرتب المكتوب أقل من متوسط ILOSTAT للمجموعة المهنية دي بوضوح. ده متوسط لكل العاملين بأجر، فالمبتدئ غالباً أقل منه."});else if(r>1.6)cmp.push({k:"note",t:"المرتب المكتوب أعلى من متوسط ILOSTAT للمجموعة بوضوح. اسأل عن مكوناته (أساسي ومتغير) وعن الخبرة المطلوبة."});else cmp.push({k:"note",t:"المرتب المكتوب في نفس نطاق متوسط المجموعة تقريباً."});}}}
+  else{ RGW(pay.lo,"unk").forEach(x=>cmp.push(x));
+    if(groupMean){let r=pay.hi/groupMean;if(r<0.7)cmp.push({k:"note",t:"المرتب المكتوب أقل من متوسط ILOSTAT للمجموعة المهنية دي بوضوح. ده متوسط لكل العاملين بأجر، فالمبتدئ غالباً أقل منه."});else if(r>1.6)cmp.push({k:"note",t:"المرتب المكتوب أعلى من متوسط ILOSTAT للمجموعة بوضوح. اسأل عن مكوناته (أساسي ومتغير) وعن الخبرة المطلوبة."});else cmp.push({k:"note",t:"المرتب المكتوب في نفس نطاق متوسط المجموعة تقريباً."});}}}
  return{title,g,gSrc,yrs,fresh,skills,places,pay,flags,cmp,company:company.trim(),short:t.length<60};
 }
+function RGW(n,when){let f=x=>x.toLocaleString("en-US"),A=RGC.minWage.from2027,C=RGC.minWage.current,fl=" ملحوظة: الحد الأدنى ده للعمل بدوام كامل شهرياً في القطاع الخاص، وقرار 8,500 موافقة المجلس القومي للأجور والقرار الرسمي نفسه لسه ما لقيناهوش منشور.";
+ if(when==="2027"){return n<A?[{k:"warn",t:"المرتب أقل من الحد الأدنى ("+f(A)+" جنيه شهرياً من 1 يناير 2027، بقرار موافقة المجلس القومي للأجور). اسأل عن السبب، وهل الرقم ده أساسي ولا فيه متغير؟"+fl}]:[{k:"ok",t:"المرتب "+f(n)+" جنيه مش أقل من الحد الأدنى ("+f(A)+") من 1 يناير 2027."}]}
+ if(when==="now"){let r=n<C?[{k:"warn",t:"المرتب أقل من الحد الأدنى الحالي ("+f(C)+" جنيه شهرياً). اسأل عن السبب، وهل الرقم ده أساسي ولا فيه متغير؟"+fl}]:[{k:"ok",t:"المرتب "+f(n)+" جنيه مش أقل من الحد الأدنى الحالي ("+f(C)+") لو الشغل هيبدأ قبل يناير 2027."}];if(n>=C&&n<A)r.push({k:"note",t:"انتبه: من 1 يناير 2027 الحد الأدنى هيبقى "+f(A)+" (موافقة المجلس)، فلو الرقم ده هيفضل بعد كده يبقى أقل منه."});return r}
+ if(n<C)return [{k:"warn",t:"المرتب أقل من الحد الأدنى الحالي ("+f(C)+" جنيه شهرياً) ومن "+f(A)+" اللي موافق عليه المجلس من 1 يناير 2027."+fl}];
+ if(n<A)return [{k:"note",t:"من غير تاريخ بداية الشغل ما نقدرش نحكم. المرتب "+f(n)+" مش أقل من الحد الأدنى الحالي ("+f(C)+")، لكنه أقل من "+f(A)+" اللي موافق عليه المجلس من 1 يناير 2027. لو الشغل بيبدأ قبل يناير 2027 يبقى سليم حالياً، ولو بعده يبقى أقل من الحد الأدنى."+fl}];
+ return [{k:"ok",t:"المرتب "+f(n)+" جنيه مش أقل من الحد الأدنى الحالي ("+f(C)+") ولا من "+f(A)+" من 1 يناير 2027."}]}
 function AT(){
  let[ad,setAd]=gi.useState(""),[co,setCo]=gi.useState(""),[ti,setTi]=gi.useState(""),[gr,setGr]=gi.useState(""),[r,setR]=gi.useState(null);
  let B=ATC.band,css=".at-in,.at-ta,.at-sel{font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(127,127,127,.5);background:transparent;color:inherit;margin:4px 0 10px}.at-ta{min-height:150px;line-height:1.6}.at-chip{display:inline-block;border:1px solid rgba(127,127,127,.5);border-radius:999px;padding:2px 10px;margin:2px 3px;font-size:13px}.at-sel option{color:#000}";
@@ -213,4 +218,266 @@ react/cjs/react-jsx-runtime.production.min.js:
    * LICENSE file in the root directory of this source tree.
    *)
 */
+</script><script>
+window.__ahxC=(function(){
+function h(tag,at,kids){var e=document.createElement(tag);at=at||{};for(var k in at){if(k==='class')e.className=at[k];else if(k==='text')e.textContent=at[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),at[k]);else if(k==='value')e.value=at[k];else e.setAttribute(k,at[k])}
+(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function T(a,e){return document.documentElement.lang==='en'&&e?e:a}
+function num(v){var x=parseFloat(String(v).replace(/,/g,''));return isNaN(x)?0:x}
+function fmt(n){return isFinite(n)?Math.round(n).toLocaleString('en-US'):'-'}
+function pct(n){return isFinite(n)?(Math.round(n*10)/10)+'%':'-'}
+function note(cls,txt){return h('div',{class:cls},[txt])}
+// rows editor: cols=[{k,label,type:'text'|'number'|'area',ph}]
+function editor(cols,rows,onchange,addLabel,blank){
+ var wrap=h('div');
+ function draw(){
+  wrap.innerHTML='';
+  rows.forEach(function(r,i){
+   var card=h('div',{class:'ahx-card'});
+   var line=h('div',{class:'ahx-row'});
+   cols.forEach(function(c){
+    var inp=c.type==='area'?h('textarea',{placeholder:c.label}):h('input',{type:c.type==='number'?'number':'text',inputmode:c.type==='number'?'decimal':'text',placeholder:c.label});
+    inp.value=r[c.k]==null?'':r[c.k];
+    inp.addEventListener('input',function(){r[c.k]=c.type==='number'?inp.value:inp.value;onchange()});
+    if(c.type==='area'){card.appendChild(h('label',{},[c.label]));card.appendChild(inp)}else line.appendChild(inp);
+   });
+   card.insertBefore(line,card.firstChild);
+   card.appendChild(h('button',{class:'ahx-b d ahx-noprint',type:'button',onclick:function(){rows.splice(i,1);draw();onchange()}},[T('حذف','Delete')]));
+   wrap.appendChild(card);
+  });
+  wrap.appendChild(h('button',{class:'ahx-b g ahx-noprint',type:'button',onclick:function(){rows.push(JSON.parse(JSON.stringify(blank||{})));draw();onchange()}},['＋ '+addLabel]));
+ }
+ draw();return wrap}
+function scale(n,val,onset){ // 1..5 buttons
+ var w=h('div',{class:'ahx-row'});
+ function d(){w.innerHTML='';for(var i=1;i<=n;i++)(function(i){w.appendChild(h('button',{class:'ahx-b '+(val()===i?'':'g'),type:'button',onclick:function(){onset(i);d()}},[String(i)]))})(i)}
+ d();return w}
+function chips(items,sel,onchange){
+ var w=h('div');
+ function d(){w.innerHTML='';items.forEach(function(it){var on=sel.indexOf(it.id)>=0;w.appendChild(h('span',{class:'ahx-chip'+(on?' on':''),onclick:function(){var i=sel.indexOf(it.id);if(i>=0)sel.splice(i,1);else sel.push(it.id);d();onchange()}},[T(it.ar,it.en)]))})}
+ d();return w}
+function copyBtn(getText){return h('button',{class:'ahx-b g ahx-noprint',type:'button',onclick:function(ev){var t=getText();var b=ev.target;function ok(){var o=b.textContent;b.textContent=T('اتنسخ','Copied');setTimeout(function(){b.textContent=o},1200)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok()});else{fallback(t);ok()}}},[T('نسخ النص','Copy text')])}
+function fallback(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+return{h:h,T:T,num:num,fmt:fmt,pct:pct,note:note,editor:editor,scale:scale,chips:chips,copyBtn:copyBtn}
+})();
+
+window.__AHX_APP='journey';
+(function(){
+var C=window.__ahxC,h=C.h,T=C.T,num=C.num,note=C.note;
+function out(){return h('div',{class:'ahx-card'})}
+function lg(){return document.documentElement.lang==='en'?'en':'ar'}
+
+/* 1. Communication styles */
+var ST={
+ d:{ar:'العملي (بيدفع للنتيجة)',en:'Driver (pushes for results)',
+  a:'سريع، مباشر، بيحب السيطرة والنتائج. نقطة الضعف لو زاد: يبان قاسي وما يسمعش.',ae:'Fast, direct, results-focused. Overused: can seem blunt and not listen.',
+  t:'كلّمه بإيجاز وبالنتيجة، وادّيه اختيارين مش عشرة.',te:'Be brief, lead with the outcome, offer two options not ten.',
+  f:'جرّب تسمع للآخر للآخر قبل ما تقرر، وتسأل عن مشاعر الناس.',fe:'Try hearing people out and asking how others feel.'},
+ e:{ar:'التعبيري (بيلهم ويتحمس)',en:'Expressive (inspires, enthusiastic)',
+  a:'اجتماعي، حماسي، صاحب أفكار. نقطة الضعف لو زاد: تشتت وتأخير في التفاصيل.',ae:'Social, enthusiastic, idea-rich. Overused: scattered and weak on details.',
+  t:'خلّي الحوار حيوي، واكتب الاتفاق في سطر، وقدّر أفكاره.',te:'Keep it lively, write the agreement in a line, value his ideas.',
+  f:'ركّز على تفصيلة واحدة لحد ما تخلّصها، واسمع أكتر ما تتكلم.',fe:'Finish one detail before the next and listen more.'},
+ a:{ar:'التحليلي (بيدقق ويحسب)',en:'Analytical (precise, careful)',
+  a:'منظم، دقيق، بيزن كل الاحتمالات. نقطة الضعف لو زاد: تردد وبرود.',ae:'Organized, precise, weighs options. Overused: hesitation and coldness.',
+  t:'جهّز أرقامك ودليلك، وادّيه وقت يفكر، وماتضغطش عليه.',te:'Bring facts and data, give time to think, do not rush him.',
+  f:'حدّد موعد لازم تقرر فيه حتى لو المعلومات مش 100%.',fe:'Set a deadline to decide even with imperfect data.'},
+ m:{ar:'الودّي (بيهتم بالناس)',en:'Amiable (people-focused)',
+  a:'هادي، متعاون، بيبني علاقات طويلة. نقطة الضعف لو زاد: بيتجنب الخلاف ومابيقولش لأ.',ae:'Calm, cooperative, relationship builder. Overused: avoids conflict, struggles to say no.',
+  t:'ابدأ بالعلاقة، وبيّن إنك مهتم بيه، وماتستعجلوش في القرار.',te:'Start with the relationship, show you care, do not rush the decision.',
+  f:'تدرّب تقول رأيك بوضوح وتقول لأ بلطف.',fe:'Practice stating your view clearly and saying no kindly.'}};
+var SQ=[
+ ['في اجتماع جديد أنا غالبًا...',['أبدأ في الموضوع على طول','أتكلم مع الناس وأكسر الجو','أراجع الأوراق والأرقام','أسمع الأول وأشوف الناس مرتاحة'],'In a new meeting I usually...',['Get to the point','Chat and break the ice','Review facts and numbers','Listen first and check everyone is comfortable']],
+ ['لما أخد قرار...',['أقرر بسرعة وأتحمل','أمشي مع إحساسي وحماسي','أجمع معلومات وأقارن','أسأل اللي حواليا وأحب الإجماع'],'When I decide...',['Decide fast and own it','Go with energy and gut','Gather data and compare','Ask others and seek consensus']],
+ ['تحت الضغط أنا...',['أبقى حاد ومباشر','أتكلم أكتر وأتحرك أكتر','أنسحب وأدقق','أسكت وأتجنب المواجهة']  ,'Under pressure I...',['Become sharp and direct','Talk and move more','Withdraw and check details','Go quiet and avoid confrontation']],
+ ['الناس بتوصفني بـ...',['حاسم','متحمس','منظم','متعاون'],'People describe me as...',['Decisive','Enthusiastic','Organized','Cooperative']],
+ ['أكتر حاجة بتضايقني...',['البطء وضياع الوقت','الملل والروتين','العشوائية والأخطاء','الخلاف والتوتر'],'What annoys me most...',['Slowness and wasted time','Boredom and routine','Sloppiness and errors','Conflict and tension']],
+ ['في شغل جماعي أحب...',['أقود وأوزع المهام','أحمّس الفريق وأعرض الأفكار','أضبط الجودة والتفاصيل','أدعم الفريق وأحل المشاكل بين الناس'],'In teamwork I like to...',['Lead and delegate','Energize and pitch ideas','Control quality and detail','Support people and smooth things']],
+ ['لما حد يختلف معايا...',['أدافع عن رأيي بقوة','أقنعه بحماس','أطلب دليل وأرجع للأرقام','أحاول أوصل لحل وسط'],'When someone disagrees...',['Defend firmly','Persuade with energy','Ask for evidence','Look for a compromise']],
+ ['الوقت بالنسبالي...',['فلوس، كل دقيقة مهمة','مرن، المهم الاستمتاع','لازم جدول ودقة','مش أهم من العلاقات'],'Time to me is...',['Money, every minute counts','Flexible, enjoy it','Needs schedule and accuracy','Less important than relationships']]];
+function stylesTool(box,S){
+ var d=S.load({a:[]});
+ box.appendChild(note('ahx-n',T('اختبار تأمل ذاتي قصير (8 أسئلة) عن أسلوبك في التعامل مع الناس. مش تشخيص، ومش حكم على شخصيتك. الأنماط الأربعة فكرة منتشرة في كتب تدريب المهارات الاجتماعية، والصياغة هنا جديدة.','A short 8-question self-reflection on how you deal with people. Not a diagnosis or a verdict. The four styles are a common idea in soft-skills training; the wording is new.')));
+ var res=out();
+ function calc(){S.save(d);res.innerHTML='';var cnt={d:0,e:0,a:0,m:0},n=0;d.a.forEach(function(v){if(v>=0){cnt['deam'[v]]++;n++}});
+  if(n<SQ.length){res.appendChild(note('ahx-n',T('جاوب على باقي الأسئلة ('+n+' من '+SQ.length+').','Answer the rest ('+n+' of '+SQ.length+').')));return}
+  var k=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}),p=k[0],s=k[1];
+  res.appendChild(h('h3',{text:T('نمطك الأقوى: ','Strongest style: ')+T(ST[p].ar,ST[p].en)}));
+  res.appendChild(h('p',{text:lg()==='en'?ST[p].ae:ST[p].a}));
+  res.appendChild(h('h4',{text:T('تتعامل معاه إزاي','How to work with this style')}));res.appendChild(h('p',{text:lg()==='en'?ST[p].te:ST[p].t}));
+  res.appendChild(h('h4',{text:T('عشان تبقى أكتر مرونة','To be more flexible')}));res.appendChild(h('p',{text:lg()==='en'?ST[p].fe:ST[p].f}));
+  if(cnt[s]>0)res.appendChild(note('ahx-n',T('نمطك التاني: ','Second style: ')+T(ST[s].ar,ST[s].en)));
+  res.appendChild(h('h4',{text:T('كل الأنماط باختصار','All styles at a glance')}));
+  ['d','e','a','m'].forEach(function(x){res.appendChild(h('p',{text:T(ST[x].ar,ST[x].en)+' ('+cnt[x]+'): '+(lg()==='en'?ST[x].te:ST[x].t)}))});
+ }
+ SQ.forEach(function(q,qi){var c=h('div',{class:'ahx-card'});c.appendChild(h('h3',{text:(qi+1)+'. '+T(q[0],q[2])}));
+  function dr(){c.querySelectorAll('.ahx-chip').forEach(function(x){x.remove()});q[1].forEach(function(o,oi){c.appendChild(h('div',{class:'ahx-chip'+(d.a[qi]===oi?' on':''),style:'display:block;border-radius:10px',onclick:function(){d.a[qi]=oi;dr();calc()}},[T(o,q[3][oi])]))})}
+  dr();box.appendChild(c)});
+ box.appendChild(res);calc();
+}
+
+/* 2. Decision bias cards */
+var BC=[
+ ['تحيّز التأكيد','Confirmation bias','بدوّر على اللي يثبت اللي مقتنع بيه وأتجاهل الباقي.','اسأل: "إيه الدليل اللي ممكن يثبت إني غلطان؟"','في البحث عن شغل: تقرا بس مراجعات الشركة اللي بتعجبك.','In a job hunt: reading only reviews that flatter the company you like.'],
+ ['تحيّز الإدراك المتأخر','Hindsight bias','بعد ما النتيجة تظهر أحس إني كنت عارف.','اكتب توقعك قبل القرار وارجعله بعدين.','"كنت عارف إن المقابلة هتفشل" رغم إنك كنت متفائل قبلها.','"I knew the interview would fail" though you felt optimistic before it.'],
+ ['تأثير التثبيت','Anchoring','أول رقم بسمعه بيشدّ تقديري.','اعرف السوق قبل ما تسمع الرقم الأول.','أول عرض مرتب بيحدد توقعك لباقي العروض.','The first salary offer sets your view of all later offers.'],
+ ['إتاحة المعلومة','Availability heuristic','اللي بفتكره بسهولة بيبان لي أكتر شيوعًا.','اسأل: "ده شائع فعلًا ولا بس قصته مشهورة؟"','قصة صديق اتفصل فتفتكر إن كل الشركات الجديدة غير آمنة.','A friend\'s layoff makes every startup feel unsafe.'],
+ ['دانينج كروجر','Dunning-Kruger effect','مبتدئ في مجال ممكن يبالغ في تقدير نفسه.','خد تقييم من حد خبير، واختبر نفسك بمشروع حقيقي.','تقيّم نفسك 9/10 في مهارة لسه بتتعلمها.','Rating yourself 9/10 in a skill you just started.'],
+ ['التحيّز لصالح الذات','Self-serving bias','النجاح من شطارتي والفشل من الظروف.','اكتب سببين من عندك لكل فشل.','"ماخدتش الوظيفة لأن اللجنة متحيزة" من غير ما تراجع أدائك.','Blaming the panel without reviewing your own performance.'],
+ ['تأثير الأضواء','Spotlight effect','فاكر إن الناس لاحظت غلطاتي أكتر من الحقيقة.','افتكر إن الناس مشغولة بنفسها.','تفضل تفكر في غلطة صغيرة في المقابلة أيام.','Replaying one small interview slip for days.'],
+ ['التسويف','Procrastination','باجّل لأن الراحة الآن أقوى من فايدة بكرة.','قسّم المهمة لخطوة 10 دقايق وابدأ.','تأجيل تحديث السيرة الذاتية أسابيع.','Postponing a CV update for weeks.'],
+ ['الفكر الجماعي','Groupthink','أوافق الجماعة عشان ماتحصلش مشكلة.','اطلب واحد يلعب دور "المعارض" في القرار.','تمشي مع قرار فريق مع إنك شايف فيه ثغرة.','Going along with a team decision despite seeing a flaw.'],
+ ['وهم السيطرة','Illusion of control','أفتكر إني أتحكم في حاجات صدفة.','فرّق بين اللي تتحكم فيه واللي لأ.','تعتقد إن لبس معين هيضمن القبول.','Believing a specific outfit guarantees an offer.'],
+ ['خطأ الإسناد الأساسي','Fundamental attribution error','أفسّر سلوك الغير بشخصيته ومش بظروفه.','اسأل: "إيه الظروف اللي ممكن تفسّر ده؟"','تفتكر المرشح أو المدير "كسول" وهو تحت ضغط.','Calling a manager "lazy" when they are overloaded.'],
+ ['الاستمرار في الشيء المكلّف','Sunk cost thinking','أكمّل في حاجة عشان صرفت عليها قبل كده.','اسأل: "لو بدأت من الصفر النهارده هختار ده؟"','تكمّل في مسار مش مناسب لأنك قضيت فيه سنين.','Staying on a poor-fit path because of the years already spent.']];
+function biasTool(box,S){
+ var d=S.load({r:{}});
+ box.appendChild(note('ahx-n',T('12 تحيّز في التفكير بيأثر على قراراتك المهنية. قيّم نفسك من 1 (نادرًا) لـ 5 (كتير)، وهتلاقي أعلى اتنين، وسؤال تسأله لنفسك قبل أي قرار. الأفكار مأخوذة من علم النفس العام ومكتوبة من جديد.','12 thinking biases that affect career decisions. Rate yourself 1 (rarely) to 5 (often) to find your top two, plus a question to ask before decisions.')));
+ var res=out();
+ function calc(){S.save(d);res.innerHTML='';var a=Object.keys(d.r).map(function(k){return[+k,d.r[k]]}).sort(function(x,y){return y[1]-x[1]}).slice(0,2);
+  if(a.length<2){res.appendChild(note('ahx-n',T('قيّم كام تحيّز وهتظهر أعلى اتنين.','Rate a few biases to see your top two.')));return}
+  res.appendChild(h('h3',{text:T('أعلى اتنين عندك','Your top two')}));a.forEach(function(p){var b=BC[p[0]];res.appendChild(h('p',{text:T(b[0],b[1])+' ('+p[1]+'/5): '+T(b[3],b[3])}))})}
+ BC.forEach(function(b,i){var c=h('div',{class:'ahx-card'});c.appendChild(h('h3',{text:T(b[0],b[1])}));
+  if(lg()==='ar'){c.appendChild(h('p',{text:b[2]}));c.appendChild(h('p',{text:b[3]}));c.appendChild(h('p',{text:b[4]}))}else{c.appendChild(h('p',{text:'Example: '+b[5]}))}
+  c.appendChild(C.scale(5,function(){return d.r[i]||0},function(v){d.r[i]=v;calc()}));box.appendChild(c)});
+ box.appendChild(res);calc();
+}
+
+/* 3. Interview readiness */
+var IQ=[['احكيلي عن نفسك','Tell me about yourself'],['ليه عايز الوظيفة دي؟','Why this job?'],['إيه أقوى نقطة عندك؟','Your biggest strength?'],['إيه نقطة ضعف بتشتغل عليها؟','A weakness you are working on?'],['احكيلي عن مشكلة صعبة حليتها','A hard problem you solved'],['موقف اختلفت فيه مع زميل','A disagreement with a colleague'],['موقف غلطت فيه وإيه اللي اتعلمته','A mistake and what you learned'],['إنجاز فخور بيه','An achievement you are proud of'],['شغل تحت ضغط','Working under pressure'],['ليه سبت شغلك السابق؟','Why did you leave your last job?'],['فين شايف نفسك بعد 3 سنين؟','Where do you see yourself in 3 years?'],['عندك أسئلة لينا؟','Do you have questions for us?']];
+var CK=[['راجعت وصف الوظيفة وطلعت 5 مهارات مطلوبة','Reviewed the job ad and listed 5 required skills'],['عرفت عن الشركة: نشاطها، منتجاتها، آخر أخبارها','Researched the company'],['جهزت 3 قصص بطريقة موقف-مهمة-تصرف-نتيجة','Prepared 3 stories (situation-task-action-result)'],['جهزت 3 أسئلة أسألها للشركة','Prepared 3 questions to ask'],['جربت أحكي إجاباتي بصوت عالي مرة على الأقل','Practiced my answers aloud'],['رتبت الطريق والوقت وجهزت نسخ السيرة الذاتية','Planned route, time and CV copies'],['حضّرت إجابة واضحة عن توقعاتي من الأجر','Prepared a clear view on pay expectations'],['نمت كويس واخترت لبس مناسب','Slept well and chose suitable clothes']];
+function interviewTool(box,S){
+ var d=S.load({ck:[],st:[{s:'',t:'',a:'',r:''},{s:'',t:'',a:'',r:''},{s:'',t:'',a:'',r:''}],q:{}});
+ box.appendChild(note('ahx-n',T('جهّز نفسك للمقابلة في 3 خطوات: قصصك (موقف-مهمة-تصرف-نتيجة)، إجابات الأسئلة الشائعة، وقائمة اليوم السابق. بياناتك محفوظة على جهازك بس.','Prepare in 3 steps: your stories (situation-task-action-result), answers to common questions, and a day-before checklist. Saved on this device only.')));
+ box.appendChild(h('h4',{text:T('1) قصصك','1) Your stories')}));
+ box.appendChild(C.editor([{k:'s',label:T('الموقف','Situation'),type:'area'},{k:'t',label:T('المهمة اللي عليك','Task'),type:'area'},{k:'a',label:T('اللي عملته أنت (بصيغة "أنا")','What you did'),type:'area'},{k:'r',label:T('النتيجة (يفضل برقم)','Result (use a number if you can)'),type:'area'}],d.st,function(){S.save(d)},T('قصة','Story'),{s:'',t:'',a:'',r:''}));
+ box.appendChild(h('h4',{text:T('2) أسئلة شائعة: اكتب نقاط إجابتك','2) Common questions: write your answer points')}));
+ IQ.forEach(function(q,i){var c=h('div',{class:'ahx-card'});c.appendChild(h('label',{},[T(q[0],q[1])]));var ta=h('textarea');ta.value=d.q[i]||'';ta.addEventListener('input',function(){d.q[i]=ta.value;S.save(d)});c.appendChild(ta);box.appendChild(c)});
+ box.appendChild(h('h4',{text:T('3) قائمة اليوم السابق','3) Day-before checklist')}));
+ var cl=h('div',{class:'ahx-card'});CK.forEach(function(c,i){var cb=h('input',{type:'checkbox',style:'width:auto;margin-inline-end:8px'});cb.checked=d.ck.indexOf(i)>=0;cb.addEventListener('change',function(){var k=d.ck.indexOf(i);if(cb.checked&&k<0)d.ck.push(i);if(!cb.checked&&k>=0)d.ck.splice(k,1);S.save(d)});cl.appendChild(h('label',{style:'font-weight:400'},[cb,T(c[0],c[1])]))});box.appendChild(cl);
+}
+
+/* 4. Satisfaction factors */
+var FA=[['الراتب العادل','Fair pay','h'],['الأمان الوظيفي','Job security','h'],['ظروف مكان العمل','Work conditions','h'],['سياسات الشركة واضحة','Clear company policies','h'],['علاقة كويسة بالمدير','Good relationship with manager','h'],['علاقة كويسة بالزملاء','Good relationships with colleagues','h'],['توازن الشغل والحياة','Work-life balance','h'],['الإنجاز: أشوف نتيجة شغلي','Achievement','m'],['التقدير على شغلي','Recognition','m'],['الشغل نفسه مثير ومفيد','Interesting, meaningful work','m'],['المسؤولية والاستقلالية','Responsibility and autonomy','m'],['فرص الترقي','Advancement','m'],['التعلم والنمو','Learning and growth','m']];
+function satTool(box,S){
+ var d=S.load({i:{},a:{}});
+ box.appendChild(note('ahx-n',T('فكرة من نظرية العاملين لهرزبرغ: في عوامل لو ناقصة بتخلّيك مستاء (عوامل صحية)، وعوامل لو موجودة بتحفّزك (محفزات). حدّد أهم حاجة بالنسبالك، وهل هي موجودة دلوقتي؟ والنتيجة تفيدك في اختبار الاستقرار الوظيفي. النظرية عليها نقاش علمي، فاعتبرها أداة تفكير.','Idea from Herzberg two-factor theory: some factors cause dissatisfaction when missing (hygiene), others motivate when present. Mark what matters and whether you have it. The theory is debated, so use it as a thinking aid.')));
+ var res=out();
+ function calc(){S.save(d);res.innerHTML='';var hy=[],mo=[];FA.forEach(function(f,i){if(d.i[i]==='y'&&d.a[i]==='n'){(f[2]==='h'?hy:mo).push(T(f[0],f[1]))}});
+  res.appendChild(h('h4',{text:T('مهم عندك وناقص: عوامل صحية (خطر استياء)','Important and missing: hygiene (dissatisfaction risk)')}));res.appendChild(h('p',{text:hy.join(' ، ')||'-'}));
+  res.appendChild(h('h4',{text:T('مهم عندك وناقص: محفزات (حماس منخفض)','Important and missing: motivators (low engagement)')}));res.appendChild(h('p',{text:mo.join(' ، ')||'-'}));
+  if(hy.length>mo.length)res.appendChild(note('ahx-n',T('الأغلب إن اللي ناقص عندك "أساسيات"، فجرّب تتكلم مع المدير أو تدوّر على بيئة تغطيها.','Mostly basics are missing; talk to your manager or look for an environment that covers them.')));
+  else if(mo.length>hy.length)res.appendChild(note('ahx-n',T('الأساسيات متوفرة غالبًا، والناقص هو المعنى والنمو: ممكن تتغير جوه نفس الشغل بمهمة أو دور جديد.','Basics seem covered; meaning and growth are missing. A new task or role may help.')))}
+ FA.forEach(function(f,i){var c=h('div',{class:'ahx-card'});c.appendChild(h('h3',{text:T(f[0],f[1])}));
+  function pick(lbl,key,opts){c.appendChild(h('label',{},[lbl]));var r=h('div',{class:'ahx-row'});opts.forEach(function(o){r.appendChild(h('button',{class:'ahx-b '+(d[key][i]===o[0]?'':'g'),type:'button',onclick:function(){d[key][i]=o[0];calc();Array.prototype.forEach.call(r.children,function(b,j){b.className='ahx-b '+(d[key][i]===opts[j][0]?'':'g')})}},[o[1]]))});c.appendChild(r)}
+  pick(T('مهم عندي؟','Important to me?'),'i',[['y',T('أيوه','Yes')],['n',T('لأ','No')]]);pick(T('موجود دلوقتي؟','Have it now?'),'a',[['y',T('أيوه','Yes')],['n',T('لأ','No')]]);box.appendChild(c)});
+ box.appendChild(res);calc();
+}
+
+/* 5. Past-present-future */
+function pppTool(box,S){
+ var d=S.load({p:'',n:'',f:'',steps:[{s:'',w:''},{s:'',w:''},{s:'',w:''}]});
+ box.appendChild(note('ahx-n',T('تمرين من 3 أعمدة: كنت إيه، بقيت إيه، عايز تبقى إيه. بعدها خطة انتقال بخطوات صغيرة بتاريخ.','A 3-column exercise: who you were, who you are, who you want to be. Then a dated transition plan.')));
+ [['p',T('الماضي: كنت (مهارات، صفات، عادات)','Past: who I was')],['n',T('الحاضر: بقيت (مهارات، صفات، عادات)','Present: who I am now')],['f',T('المستقبل: عايز أبقى','Future: who I want to be')]].forEach(function(x){box.appendChild(h('label',{},[x[1]]));var t=h('textarea',{style:'min-height:90px'});t.value=d[x[0]];t.addEventListener('input',function(){d[x[0]]=t.value;S.save(d)});box.appendChild(t)});
+ box.appendChild(h('h4',{text:T('خطة الانتقال: 3 خطوات صغيرة','Transition plan: 3 small steps')}));
+ box.appendChild(C.editor([{k:'s',label:T('الخطوة','Step')},{k:'w',label:T('التاريخ','Date')}],d.steps,function(){S.save(d)},T('خطوة','Step'),{s:'',w:''}));
+}
+
+/* 6. Johari */
+var AD=['واثق','هادي','مبدع','منظم','متعاون','صبور','حازم','مرح','دقيق','متواضع','قيادي','مرن','صادق','طموح','حساس','عملي','متحمس','مسؤول','جريء','متفهم'];
+var ADE=['Confident','Calm','Creative','Organized','Cooperative','Patient','Firm','Funny','Precise','Humble','Leader','Flexible','Honest','Ambitious','Sensitive','Practical','Enthusiastic','Responsible','Bold','Understanding'];
+function johariTool(box,S){
+ var d=S.load({me:[],fr:[[],[],[]]});
+ box.appendChild(note('ahx-n',T('نافذة جوهاري: اختار 6 صفات تصف بيها نفسك. وبعدين اطلب من 3 أشخاص تثق فيهم يختاروا 6 صفات ليك من نفس القائمة (من غير ما يشوفوا اختيارك)، وسجّل اختياراتهم هنا.','Johari window: pick 6 words for yourself. Ask 3 people you trust to pick 6 for you from the same list, then enter their picks.')));
+ var items=AD.map(function(a,i){return{id:i,ar:a,en:ADE[i]}});
+ var res=out();
+ function calc(){S.save(d);res.innerHTML='';
+  var cnt=items.map(function(it){var c=0;d.fr.forEach(function(f){if(f.indexOf(it.id)>=0)c++});return c});
+  var open=[],blind=[],hidden=[],unk=[];items.forEach(function(it,i){var m=d.me.indexOf(it.id)>=0,f=cnt[i]>0;(m&&f?open:!m&&f?blind:m&&!f?hidden:unk).push(T(it.ar,it.en))});
+  var t=h('table',{},[h('tr',{},[h('th',{text:T('مفتوح (أنا وهم عارفين)','Open')}),h('th',{text:T('أعمى (هم شايفين وأنا لأ)','Blind')})]),h('tr',{},[h('td',{text:open.join(' ، ')||'-'}),h('td',{text:blind.join(' ، ')||'-'})]),h('tr',{},[h('th',{text:T('مخفي (أنا عارف وهم لأ)','Hidden')}),h('th',{text:T('مجهول (محدش اختارها)','Unknown')})]),h('tr',{},[h('td',{text:hidden.join(' ، ')||'-'}),h('td',{text:unk.join(' ، ')||'-'})])]);
+  res.appendChild(t);res.appendChild(note('ahx-n',T('اسأل نفسك: إيه اللي ممكن أشاركه من "المخفي" علشان يبقى "مفتوح"؟ وإيه اللي أسأل عنه من "الأعمى"؟','Ask: what can I share from Hidden to make it Open? What can I ask about from Blind?')))}
+ box.appendChild(h('h4',{text:T('اختياري لنفسي (6)','My picks (6)')}));box.appendChild(C.chips(items,d.me,calc));
+ d.fr.forEach(function(f,i){box.appendChild(h('h4',{text:T('اختيار الشخص '+(i+1)+' (6)','Person '+(i+1)+' picks (6)')}));box.appendChild(C.chips(items,f,calc))});
+ box.appendChild(res);calc();
+}
+
+window.__AHX_PACK={
+ title:{ar:'أدوات جديدة في رحلة التطوير',en:'New Journey tools'},
+ intro:{ar:'ست أدوات إضافية لتعرف نفسك وتجهّز لقراراتك ومقابلاتك. اللي بتكتبه بيتحفظ على جهازك بس. لما تخلص: زرار PDF بيطبع النتيجة.',en:'Six extra tools to know yourself and prepare for decisions and interviews. What you type stays on this device. Use PDF to print.'},
+ foot:{ar:'أدوات للتأمل والتحضير، مش بتشخّص ومش بتحل محل مستشار مهني. الأفكار عامة ومكتوبة من جديد.',en:'Tools for reflection and preparation, not diagnosis or professional advice. Ideas are general and written fresh.'},
+ tools:[
+ {id:'sty',title:{ar:'أنماط التواصل',en:'Communication styles'},desc:{ar:'8 أسئلة: أسلوبك وإزاي تتعامل مع كل نمط',en:'8 questions: your style and how to work with each'},render:stylesTool},
+ {id:'bias',title:{ar:'بطاقات تحيّزات القرار',en:'Decision bias cards'},desc:{ar:'12 تحيّز وسؤال تسأله لنفسك',en:'12 biases and a question for each'},render:biasTool},
+ {id:'int',title:{ar:'جاهزية المقابلة',en:'Interview readiness'},desc:{ar:'قصصك، أسئلة شائعة، وقائمة اليوم السابق',en:'Stories, common questions, day-before checklist'},render:interviewTool},
+ {id:'sat',title:{ar:'عوامل الرضا: أساسيات ومحفزات',en:'Satisfaction factors'},desc:{ar:'إيه الناقص: أساسيات ولا معنى ونمو؟',en:'Is it basics or meaning and growth that is missing?'},render:satTool},
+ {id:'ppp',title:{ar:'الماضي والحاضر والمستقبل',en:'Past, present, future'},desc:{ar:'خطة انتقال بـ 3 خطوات',en:'A 3-step transition plan'},render:pppTool},
+ {id:'joh',title:{ar:'نافذة جوهاري',en:'Johari window'},desc:{ar:'شوف نفسك وشوف الناس ليك',en:'How you see yourself and how others do'},render:johariTool}
+ ]};
+})();
+
+(function(){
+if(window.__ahx)return;window.__ahx=1;
+var APP=window.__AHX_APP,PACK=window.__AHX_PACK;
+function lang(){return document.documentElement.lang==='en'?'en':'ar'}
+function T(a,e){return lang()==='en'&&e?e:a}
+function h(tag,at,kids){var e=document.createElement(tag);at=at||{};for(var k in at){if(k==='class')e.className=at[k];else if(k==='text')e.textContent=at[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),at[k]);else if(k==='value')e.value=at[k];else e.setAttribute(k,at[k])}
+(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function store(id){var key='ahx:'+APP+':'+id;return{load:function(d){try{var v=localStorage.getItem(key);return v?JSON.parse(v):d}catch(e){return d}},save:function(v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}}}}
+var css=''
++'.ahx-btn{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:60;background:#0f2a4a;color:#e3c77e;border:2px solid #C9A24B;border-radius:999px;padding:10px 16px;font:600 14px "Noto Sans Arabic",Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px #0004}'
++'.ahx-ov{position:fixed;inset:0;z-index:70;background:#0b1f3fe6;display:none;overflow:auto;-webkit-overflow-scrolling:touch}'
++'.ahx-ov.on{display:block}'
++'.ahx-w{max-width:760px;margin:0 auto;background:#fbfaf6;min-height:100%;color:#1b2430;font:15px/1.7 "Noto Sans Arabic",Tahoma,sans-serif;padding:14px 14px 80px}'
++'.ahx-w *{box-sizing:border-box}'
++'.ahx-top{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#fbfaf6;padding:6px 0 10px;border-bottom:2px solid #C9A24B;margin-bottom:12px;z-index:2}'
++'.ahx-top h2{margin:0;font:700 17px "Noto Kufi Arabic","Noto Sans Arabic",sans-serif;color:#0f2a4a;flex:1}'
++'.ahx-b{background:#0f2a4a;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}'
++'.ahx-b.g{background:#e9e4d4;color:#0f2a4a}.ahx-b.d{background:#b3392f}'
++'.ahx-card{background:#fff;border:1px solid #e3e0d8;border-radius:12px;padding:12px;margin:0 0 10px}'
++'.ahx-card.k{cursor:pointer;border-inline-start:5px solid #C9A24B}'
++'.ahx-card h3{margin:0 0 4px;font:700 15px "Noto Kufi Arabic","Noto Sans Arabic",sans-serif;color:#0f2a4a}'
++'.ahx-card p{margin:2px 0;color:#5b6675;font-size:13.5px}'
++'.ahx-w input,.ahx-w select,.ahx-w textarea{width:100%;font:inherit;border:1px solid #cfc9b8;border-radius:8px;padding:7px 9px;background:#fff;color:#1b2430}'
++'.ahx-w textarea{min-height:64px}'
++'.ahx-w label{display:block;font-weight:600;margin:8px 0 3px;font-size:13.5px}'
++'.ahx-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.ahx-row>*{flex:1 1 84px;min-width:0}.ahx-row>.s{flex:0 0 auto}'
++'.ahx-n{background:#fff6d6;border-inline-start:4px solid #c9a227;padding:7px 10px;border-radius:6px;margin:8px 0;font-size:13.5px}'
++'.ahx-r{background:#fde8e8;border-inline-start:4px solid #c0392b;padding:7px 10px;border-radius:6px;margin:8px 0;font-size:13.5px}'
++'.ahx-ok{background:#e4f4ec;border-inline-start:4px solid #1f7a5a;padding:7px 10px;border-radius:6px;margin:8px 0;font-size:13.5px}'
++'.ahx-w table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.ahx-w td,.ahx-w th{border:1px solid #d9d4c4;padding:4px 6px;text-align:start;vertical-align:top}.ahx-w th{background:#eee9d8}'
++'.ahx-w h4{margin:12px 0 4px;color:#8a6a10;font-size:14px}'
++'.ahx-chip{display:inline-block;border:1px solid #cfc9b8;border-radius:999px;padding:3px 10px;margin:3px;cursor:pointer;background:#fff;font-size:13px}.ahx-chip.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}'
++'.ahx-sm{font-size:12px;color:#5b6675}'
++'@media print{body>*:not(.ahx-ov){display:none!important}.ahx-ov{position:static!important;background:#fff!important;display:block!important}.ahx-top .ahx-b,.ahx-noprint{display:none!important}.ahx-w{max-width:none;padding:0}}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+var ov=h('div',{class:'ahx-ov'}),btn=h('button',{class:'ahx-btn',type:'button'});
+function setBtn(){btn.textContent=T('＋ أدوات جديدة','＋ New tools')}
+setBtn();
+var cur=null;
+function open(){ov.classList.add('on');document.body.style.overflow='hidden';home()}
+function close(){ov.classList.remove('on');document.body.style.overflow=''}
+btn.addEventListener('click',open);
+function frame(title,back){
+ ov.innerHTML='';
+ var w=h('div',{class:'ahx-w'});
+ var top=h('div',{class:'ahx-top'},[back?h('button',{class:'ahx-b g',type:'button',onclick:home},[T('رجوع','Back')]):null,h('h2',{text:title}),h('button',{class:'ahx-b g',type:'button',onclick:function(){window.print()}},['PDF']),h('button',{class:'ahx-b',type:'button',onclick:close},['✕'])]);
+ w.appendChild(top);ov.appendChild(w);return w}
+function home(){
+ var w=frame(T(PACK.title.ar,PACK.title.en),false);
+ w.appendChild(h('div',{class:'ahx-n'},[T(PACK.intro.ar,PACK.intro.en)]));
+ PACK.tools.forEach(function(t){
+  w.appendChild(h('div',{class:'ahx-card k',onclick:function(){openTool(t)}},[h('h3',{text:T(t.title.ar,t.title.en)}),h('p',{text:T(t.desc.ar,t.desc.en)})]));
+ });
+ w.appendChild(h('div',{class:'ahx-sm'},[T(PACK.foot.ar,PACK.foot.en)]));
+}
+function openTool(t){
+ var w=frame(T(t.title.ar,t.title.en),true);
+ var box=h('div');w.appendChild(box);
+ t.render(box,store(t.id),{h:h,T:T,lang:lang});
+}
+document.body.appendChild(ov);document.body.appendChild(btn);
+new MutationObserver(setBtn).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+window.__ahxLib={h:h,T:T,store:store};
+})();
+
 </script></body></html>
